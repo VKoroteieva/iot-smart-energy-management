@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Energy Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; text-align: center; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); min-width: 200px; }
+        .chart-container { background: white; margin: 20px auto; padding: 20px; border-radius: 15px; max-width: 800px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .val { font-size: 32px; font-weight: bold; }
+        #status { color: #666; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>IoT Energy Monitoring</h1>
+    <div class="container">
+        <div class="card">
+            <p>☀️ Solar Generation</p>
+            <div id="solar" class="val" style="color: #f1c40f;">0 W</div>
+        </div>
+        <div class="card">
+            <p>🏠 House Usage</p>
+            <div id="usage" class="val" style="color: #e74c3c;">0 W</div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="energyChart"></canvas>
+    </div>
+    
+    <div id="status">Connecting to sensors...</div>
+
+    <script>
+        const ctx = document.getElementById('energyChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Solar (W)', borderColor: '#f1c40f', data: [], tension: 0.4 },
+                    { label: 'Usage (W)', borderColor: '#e74c3c', data: [], tension: 0.4 }
+                ]
+            }
+        });
+
+        async function update() {
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/telemetry');
+                const data = await res.json();
+                
+                document.getElementById('solar').innerText = data.solar_gen + " W";
+                document.getElementById('usage').innerText = data.house_usage + " W";
+                document.getElementById('status').innerText = "Last update: " + data.time;
+
+                // Оновлюємо графік
+                if (chart.data.labels.length > 15) {
+                    chart.data.labels.shift();
+                    chart.data.datasets[0].data.shift();
+                    chart.data.datasets[1].data.shift();
+                }
+                chart.data.labels.push(data.time);
+                chart.data.datasets[0].data.push(data.solar_gen);
+                chart.data.datasets[1].data.push(data.house_usage);
+                chart.update();
+            } catch (e) {
+                document.getElementById('status').innerText = "Offline";
+            }
+        }
+        setInterval(update, 3000);
+    </script>
+</body>
+</html>

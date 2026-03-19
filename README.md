@@ -1,1 +1,14 @@
-# iot-smart-energy-management
+# Smart Home Energy Management System
+
+Підсумковий IoT проєкт (Варіант 5)
+
+## Опис
+
+Система для моніторингу та оптимізації енергоспоживання. Відстежує сонячну генерацію та витрати будинку.
+
+## Як запустити:
+
+1. Встановити Python 3.12+.
+2. Виконати: `pip install -r requirements.txt`
+3. Запустити сервер: `uvicorn main:app --reload`
+4. Відкрити `index.html` у браузері для перегляду дашборду.
